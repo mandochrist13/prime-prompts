@@ -22,6 +22,7 @@ BLANC = (246, 245, 238); BRUME = (190, 198, 186)
 PANEL = (720, 540)            # bandeau des clips horizontaux (4:3, peu ou pas agrandi)
 PANEL_Y = 230
 XFADE = 0.3
+TON = "sobre"                 # "sobre" (réunions : fondus doux, musique posée) ou "epique" ; fixé par story_epique.py
 
 # ---------------------------------------------------------------- outils
 _fc = {}
@@ -125,6 +126,7 @@ def fond_flou(frame):
 RNG = random.Random(11)
 DUST = [(RNG.uniform(0, W), RNG.uniform(0, H), RNG.uniform(10, 34), RNG.uniform(0.8, 2.6), RNG.uniform(0, 6.28), RNG.randint(40, 120)) for _ in range(46)]
 def poussiere(img, T):
+    if TON != "epique": return
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     for x, y, v, r, ph, a in DUST:
         px = x + 14 * math.sin(T * 0.4 + ph); py = (y - v * T) % H
@@ -139,7 +141,8 @@ def titre_anime(img, cx, y, text, kind, size, col, t, maxw=W - 70, sweep=False):
     p = ease_out(t / 0.9)
     if p <= 0: return
     f = fit(kind, size, text, maxw, 0.05)
-    tr = f.size * (0.05 + 0.45 * (1 - p))
+    tr = f.size * (0.05 + (0.45 if TON == "epique" else 0.12) * (1 - p))
+    sweep = sweep and TON == "epique"
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); tracked(ImageDraw.Draw(lay), cx, y, text, f, col + (255,), tr)
     a = lay.split()[3].point(lambda v: int(v * clamp(t / 0.45)))
     if sweep and 0.6 < t < 1.8:   # reflet : bande claire diagonale qui traverse les lettres
@@ -259,6 +262,9 @@ class Rafale(Scene):
         per = self.sc["dur"] / len(self.ims); k = min(int(t / per), len(self.ims) - 1); lt = (t - k * per) / per
         im, bg = self.ims[k]; img = bg.copy()
         img.paste(cover(im, PANEL, 1.12 - 0.08 * ease_out(lt)), (0, PANEL_Y))
+        if TON != "epique" and k > 0 and lt < 0.3:   # fondu doux entre les images
+            pim, pbg = self.ims[k - 1]; prev = pbg.copy(); prev.paste(cover(pim, PANEL, 1.04), (0, PANEL_Y))
+            img = Image.blend(prev, img, ease(lt / 0.3))
         return img
 
 class Citation(Scene):
@@ -308,6 +314,9 @@ def main():
     vdir = os.path.abspath(sys.argv[1]); apercu = "--apercu" in sys.argv
     spec = importlib.util.spec_from_file_location("story_epique", os.path.join(vdir, "story_epique.py"))
     S = importlib.util.module_from_spec(spec); spec.loader.exec_module(S); story = S.story
+    global TON, XFADE
+    TON = getattr(S, "TON", "sobre")
+    if TON != "epique": XFADE = 0.5
     # durées calées sur la grille musicale (en temps)
     for sc in story:
         if sc["kind"] == "mots": sc["per"] = round(sc["per"] / BEAT) * BEAT; sc["dur"] = sc["per"] * len(sc["mots"])
@@ -323,9 +332,9 @@ def main():
         sc = story[i]; t = T - sc["start"]; img = scenes[i].render(t, T)
         img = finition(img)
         if sc["kind"] not in SANS_LOGO_COIN: img.paste(LOGO_COIN, (30, 34), LOGO_COIN)
-        if sc.get("impact_flash", True) and t < 0.3 and i > 0:   # éclair doré à la coupe
+        if TON == "epique" and sc.get("impact_flash", True) and t < 0.3 and i > 0:   # éclair doré à la coupe
             img = Image.blend(img, Image.new("RGB", (W, H), OR_CLAIR), 0.45 * (1 - t / 0.3) ** 2)
-        if sc["kind"] == "mots":
+        if sc["kind"] == "mots" and TON == "epique":
             lt = t % sc["per"]
             if lt < 0.25 and t > 0.1: img = Image.blend(img, Image.new("RGB", (W, H), OR_CLAIR), 0.35 * (1 - lt / 0.25) ** 2)
         return img
@@ -354,7 +363,7 @@ def main():
             img = frame_at(cur, T); last = img
             # pas de fondu enchaîné sur les coupes avec impact ; fondu doux sinon
             dt = T - story[cur]["start"]
-            if prev_last is not None and dt < XFADE and not story[cur].get("impact_flash", True):
+            if prev_last is not None and dt < XFADE and (TON != "epique" or not story[cur].get("impact_flash", True)):
                 img = Image.blend(prev_last, img, ease(dt / XFADE))
         proc.stdin.write(img.tobytes())
         if fi % 150 == 0: print(f"{T:5.1f}/{total:.1f} s", file=sys.stderr)
@@ -370,9 +379,12 @@ def main():
     plan_m = dict(bpm=BPM, total=total, hits=sorted(hits), intro=story[1]["start"],
                   risers=[story[1]["start"], cit["start"] + cit.get("impact", 0), fin],
                   climax=[cit["start"], cit["start"] + cit["dur"]], fin=fin)
+    plan_m["cuts"] = [sc["start"] for sc in story[1:]] + [sc["start"] + k * sc["per"] for sc in story if sc["kind"] == "mots" for k in range(1, len(sc["mots"]))]
+    if TON != "epique": plan_m["fin"] = t0   # la musique accompagne aussi la carte de fin, accord final sur le fondu au noir
     pj = os.path.join(build, "epique_musique.json"); json.dump(plan_m, open(pj, "w"))
     mw = os.path.join(build, "epique_musique.wav")
-    subprocess.run([sys.executable, os.path.join(ENGINE, "music_epique.py"), pj, mw], check=True)
+    script = "music_epique.py" if TON == "epique" else "music_sobre.py"
+    subprocess.run([sys.executable, os.path.join(ENGINE, script), pj, mw], check=True)
     out = os.path.join(out_dir, f"{os.path.basename(vdir)}_epique.mp4")
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", noaudio, "-i", mw, "-filter_complex", "[1:a]loudnorm=I=-14:TP=-1.2:LRA=9[a]",
                     "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-shortest",

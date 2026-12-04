@@ -44,7 +44,7 @@ pip install -r requirements.txt     # kokoro-onnx, librosa, soundfile, pillow, n
 Le dossier `references/` contient des vidéos modèles fournies par l'utilisateur, avec une fiche d'analyse détaillée (`references/README.md`) et des planches d'images. **La lire avant toute nouvelle vidéo** et quand l'utilisateur cite une référence :
 - `references/2026-11-28_JEFIE-Paris-jour2.mp4` : style « magazine éditorial » (blanc/crème, vert, bronze ; en-tête logo + barre de progression segmentée ; chapitres numérotés ; serif italique + gras majuscules ; collage polaroïd ; mots-clés géants ; citation ; mosaïque ; « Merci » ; carte de fin avec hashtags). Musique seule, sans voix.
 
-## Style « épique » (implémenté : `engine/epique.py`) — style par défaut pour les événements / réunions
+## Style « épique / sobre » (implémenté : `engine/epique.py`) — style par défaut pour les événements / réunions
 Demandé par l'utilisateur pour remplacer le style magazine : couleurs FEG, **aucune « signature IA »**, original, musique épique, qui donne envie de regarder et informe.
 ```bash
 python3 engine/epique.py videos/<dossier> --apercu   # planche build/preview_epique.jpg
@@ -54,7 +54,8 @@ Storyboard : `videos/<dossier>/story_epique.py` (exemple : `videos/2026-12-04_bu
 - Interdits (demande de l'utilisateur) : barres de progression, longs traits/filets, tirets décoratifs « 01 — », orange/bronze, duo Playfair italique + Montserrat, machine à écrire avec curseur.
 - Couleurs relevées dans le logo : vert profond `(10,58,33)` / nuit `(5,22,14)` et or olive `(214,210,150)`. Titres **Cinzel** (capitales qui se resserrent + reflet lumineux), infos **Barlow Condensed**. Logo blanc en haut à gauche.
 - Clips horizontaux : bandeau net 720×540 sur fond du même plan flouté et teinté vert ; `src=(fichier, début, zoom, cy, cx)`, zoom 1.0–1.35. Jamais d'image étirée.
-- Musique `engine/music_epique.py` (90 BPM, ré mineur, taikos, ostinato de cordes, cuivres au climax) : les durées sont arrondies aux temps et chaque coupe reçoit un impact + éclair doré.
+- **Ton** (`TON` dans `story_epique.py`) : `"sobre"` par défaut — **à utiliser pour les réunions** (l'utilisateur a trouvé la version épique trop forte pour « une simple réunion » et n'a pas aimé le son d'impact aux transitions) : fondus doux, pas d'éclair ni de reflet ni de particules, musique `engine/music_sobre.py` (piano en arpèges, nappe, basse ronde, pulsation légère, **souffle discret** aux coupes). `"epique"` seulement pour un grand événement et si l'utilisateur le demande : `engine/music_epique.py` (taikos, cordes, cuivres, impacts + éclair doré).
+- Les durées sont arrondies aux temps (90 BPM) pour que les coupes tombent en mesure.
 
 ## Style « magazine » (implémenté : `engine/magazine.py`, ancien style, remplacé par « épique »)
 Pour les comptes rendus d'événements / réunions, quand l'utilisateur demande « comme la vidéo JEFIE » ou « style magazine ». Fonctionne avec des **clips vidéo** (`clips/`) et/ou des photos.
