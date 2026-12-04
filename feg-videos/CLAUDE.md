@@ -55,7 +55,9 @@ Storyboard : `videos/<dossier>/story_epique.py` (exemple : `videos/2026-12-04_bu
 - Couleurs relevées dans le logo : vert profond `(10,58,33)` / nuit `(5,22,14)` et or olive `(214,210,150)`. Titres **Cinzel** (capitales qui se resserrent + reflet lumineux), infos **Barlow Condensed**. Logo blanc en haut à gauche.
 - Clips horizontaux : bandeau net 720×540 sur fond du même plan flouté et teinté vert ; `src=(fichier, début, zoom, cy, cx)`, zoom 1.0–1.35. Jamais d'image étirée.
 - **Ton** (`TON` dans `story_epique.py`) : `"sobre"` par défaut — **à utiliser pour les réunions** (l'utilisateur a trouvé la version épique trop forte pour « une simple réunion » et n'a pas aimé le son d'impact aux transitions) : fondus doux, pas d'éclair ni de reflet ni de particules, musique `engine/music_sobre.py` (piano en arpèges, nappe, basse ronde, pulsation légère, **souffle discret** aux coupes). `"epique"` seulement pour un grand événement et si l'utilisateur le demande : `engine/music_epique.py` (taikos, cordes, cuivres, impacts + éclair doré).
-- Les durées sont arrondies aux temps (90 BPM) pour que les coupes tombent en mesure.
+- **Musique** (`MUSIQUE` dans `story_epique.py`) : `"dynamique"` par défaut (`engine/music_dynamique.py`, sol majeur, 112 BPM, basse pulsée, cordes staccato, batterie, toms modérés sur le slogan : « active, épique mais pas trop », validée après que le piano `"sobre"` a été jugé trop endormant/triste). Transitions : souffle discret, jamais d'impact.
+- Les durées sont arrondies aux temps du tempo pour que les coupes tombent en mesure.
+- Ordre type d'une réunion : ouverture, plans, triptyque, mots, rafale, **portrait du Président, puis slogan**, fin.
 
 ## Style « magazine » (implémenté : `engine/magazine.py`, ancien style, remplacé par « épique »)
 Pour les comptes rendus d'événements / réunions, quand l'utilisateur demande « comme la vidéo JEFIE » ou « style magazine ». Fonctionne avec des **clips vidéo** (`clips/`) et/ou des photos.

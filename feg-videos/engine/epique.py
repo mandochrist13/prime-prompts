@@ -345,6 +345,10 @@ def main():
     S = importlib.util.module_from_spec(spec); spec.loader.exec_module(S); story = S.story
     global TON, XFADE
     TON = getattr(S, "TON", "sobre")
+    # MUSIQUE : "dynamique" (active, lumineuse, un peu épique — par défaut), "sobre" (piano posé) ou "epique" (impacts)
+    global BPM, BEAT
+    musique = getattr(S, "MUSIQUE", "epique" if TON == "epique" else "dynamique")
+    BPM = getattr(S, "TEMPO", {"dynamique": 112, "sobre": 90, "epique": 90}[musique]); BEAT = 60 / BPM
     if TON != "epique": XFADE = 0.5
     # durées calées sur la grille musicale (en temps)
     for sc in story:
@@ -412,7 +416,7 @@ def main():
     if TON != "epique": plan_m["fin"] = t0   # la musique accompagne aussi la carte de fin, accord final sur le fondu au noir
     pj = os.path.join(build, "epique_musique.json"); json.dump(plan_m, open(pj, "w"))
     mw = os.path.join(build, "epique_musique.wav")
-    script = "music_epique.py" if TON == "epique" else "music_sobre.py"
+    script = f"music_{musique}.py"
     subprocess.run([sys.executable, os.path.join(ENGINE, script), pj, mw], check=True)
     out = os.path.join(out_dir, f"{os.path.basename(vdir)}_epique.mp4")
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", noaudio, "-i", mw, "-filter_complex", "[1:a]loudnorm=I=-14:TP=-1.2:LRA=9[a]",
