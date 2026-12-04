@@ -42,7 +42,18 @@ pip install -r requirements.txt     # kokoro-onnx, librosa, soundfile, pillow, n
 
 ## Vidéos de référence
 Le dossier `references/` contient des vidéos modèles fournies par l'utilisateur, avec une fiche d'analyse détaillée (`references/README.md`) et des planches d'images. **La lire avant toute nouvelle vidéo** et quand l'utilisateur cite une référence :
-- `references/2026-11-28_JEFIE-Paris-jour2.mp4` : style « magazine éditorial » (blanc/crème, vert, bronze ; en-tête deux logos + barre de progression segmentée ; chapitres numérotés ; serif italique + gras majuscules ; collage polaroïd ; mots-clés géants ; citation ; mosaïque ; « Merci » ; carte de fin avec hashtags). Musique seule, sans voix. Ce style n'est **pas encore** implémenté dans le moteur (le moteur actuel fait le style « dynamique vert/bronze ») : le proposer à l'utilisateur si une vidéo d'événement s'y prête.
+- `references/2026-11-28_JEFIE-Paris-jour2.mp4` : style « magazine éditorial » (blanc/crème, vert, bronze ; en-tête logo + barre de progression segmentée ; chapitres numérotés ; serif italique + gras majuscules ; collage polaroïd ; mots-clés géants ; citation ; mosaïque ; « Merci » ; carte de fin avec hashtags). Musique seule, sans voix.
+
+## Style « magazine » (implémenté : `engine/magazine.py`)
+Pour les comptes rendus d'événements / réunions, quand l'utilisateur demande « comme la vidéo JEFIE » ou « style magazine ». Fonctionne avec des **clips vidéo** (`clips/`) et/ou des photos.
+```bash
+python3 engine/magazine.py videos/<dossier> --apercu   # planche build/preview_magazine.jpg
+python3 engine/magazine.py videos/<dossier>            # vidéo sortie/<dossier>_magazine.mp4 (musique seule)
+```
+Storyboard : `videos/<dossier>/story_magazine.py` (exemple complet : `videos/2026-12-04_bureau-executif/`). Scènes : `opening`, `chapter`, `collage`, `keywords`, `quote`, `mosaic`, `merci`, `end` (la fin contient l'appel « Pense à t'abonner… » avec cloche puis cœur).
+- Clips horizontaux : le recadrage vertical montre souvent les murs/stores ; utiliser `src=(fichier, début, zoom, cy)` avec zoom 1.3–1.6 et cy 0.6–0.76 pour descendre sur les personnes, et vérifier l'aperçu.
+- Ne rien inventer : sans ordre du jour fourni, rester sur des formulations neutres et proposer à l'utilisateur de préciser les points abordés et les noms des intervenants.
+- Slogan FEG utilisable pour la citation : « Bâtir ensemble une économie forte pour garantir la souveraineté nationale » (visible sur les kakémonos FEG).
 
 ## Choix validés par l'utilisateur (à respecter)
 - Couleurs FEG : vert + bronze (pas de bleu, pas de rouge). Logo **toujours en haut à gauche**.
