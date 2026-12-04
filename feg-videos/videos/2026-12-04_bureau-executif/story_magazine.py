@@ -38,7 +38,6 @@ story = [
          big="Merci", bold="AUX MEMBRES DU BUREAU",
          serif=["pour leur engagement au service", "des entreprises du Gabon"]),
 
-    dict(kind="end", dur=6.5, title="RÉUNION DU BUREAU EXÉCUTIF", serif="Vendredi 4 décembre 2026",
-         tags="#FEG   #BureauExécutif   #SecteurPrivé   #Gabon",
-         cta=["Pense à t'abonner,", "liker pour ne rien manquer !"]),
+    dict(kind="end", dur=4.5, title="RÉUNION DU BUREAU EXÉCUTIF", serif="Vendredi 4 décembre 2026",
+         tags="#FEG   #BureauExécutif   #SecteurPrivé   #Gabon"),
 ]

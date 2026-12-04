@@ -50,8 +50,8 @@ Pour les comptes rendus d'événements / réunions, quand l'utilisateur demande 
 python3 engine/magazine.py videos/<dossier> --apercu   # planche build/preview_magazine.jpg
 python3 engine/magazine.py videos/<dossier>            # vidéo sortie/<dossier>_magazine.mp4 (musique seule)
 ```
-Storyboard : `videos/<dossier>/story_magazine.py` (exemple complet : `videos/2026-12-04_bureau-executif/`). Scènes : `opening`, `chapter`, `collage`, `keywords`, `quote`, `mosaic`, `merci`, `end` (la fin contient l'appel « Pense à t'abonner… » avec cloche puis cœur).
-- Clips horizontaux : le recadrage vertical montre souvent les murs/stores ; utiliser `src=(fichier, début, zoom, cy)` avec zoom 1.3–1.6 et cy 0.6–0.76 pour descendre sur les personnes, et vérifier l'aperçu.
+Storyboard : `videos/<dossier>/story_magazine.py` (exemple complet : `videos/2026-12-04_bureau-executif/`). Scènes : `opening`, `chapter`, `collage`, `keywords`, `quote`, `mosaic`, `merci`, `end` (carte de fin sobre : logo, titre, date, hashtags — **pas** d'appel « abonne-toi » ni d'icônes dans ce style, retiré à la demande de l'utilisateur).
+- **Format** : ne jamais étirer une image. Les clips horizontaux sont montrés automatiquement en **bandeau 720×720** sous l'en-tête (texte sur crème en dessous ; pour `keywords`, fond vert très sombre et mot géant sous le bandeau) ; les clips verticaux restent plein cadre. `src=(fichier, début, zoom, cy)` : zoom 1.3–1.6 et cy 0.6–0.76 pour descendre sur les personnes (60 % du zoom est appliqué en bandeau). Vérifier l'aperçu.
 - Ne rien inventer : sans ordre du jour fourni, rester sur des formulations neutres et proposer à l'utilisateur de préciser les points abordés et les noms des intervenants.
 - Slogan FEG utilisable pour la citation : « Bâtir ensemble une économie forte pour garantir la souveraineté nationale » (visible sur les kakémonos FEG).
 

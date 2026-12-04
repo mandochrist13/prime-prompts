@@ -16,6 +16,7 @@ AREA = (W, H - HDR)            # zone image sous l'en-tête
 CREAM = (250, 248, 243); GREEN = (11, 61, 32); BRONZE = (178, 144, 78); INK = (26, 26, 26)
 GRAY = (118, 118, 112); LIGHT = (222, 218, 208); WHITE = (255, 255, 255)
 XFADE = 0.35
+PANEL = (W, 720)               # bandeau image pour les clips horizontaux (affichés en largeur, sans agrandissement excessif)
 
 # ---------------------------------------------------------------- utilitaires
 _fc = {}
@@ -79,9 +80,9 @@ class Clip:
         return self.last
     def frame(self, p, pan=(0.5, 0.5)):
         im = self.read()
+        # fenêtre de recadrage au format de la zone cible (jamais au format de la source : pas de déformation)
         z = 1.0 - 0.07 * ease(p)                     # zoom avant lent
-        base = 1.16 if self.margin <= 1.16 else self.margin
-        cw, ch = self.w / base * z * (base / 1.16), self.h / base * z * (base / 1.16)
+        cw, ch = self.size[0] * z, self.size[1] * z
         cw, ch = min(cw, self.w), min(ch, self.h)
         cx = (pan[0] + (pan[1] - pan[0]) * ease(p)) * self.w
         cx = max(cw / 2, min(self.w - cw / 2, cx)); cy = max(ch / 2, min(self.h - ch / 2, self.cy * self.h))
@@ -201,10 +202,15 @@ class Scene:
     def __init__(self, sc, vdir):
         self.sc, self.vdir = sc, vdir
         self.clips = []
-    def open_clip(self, src, dur):
-        # src = (fichier, début) ou (fichier, début, zoom, cy) : zoom > 1.16 permet de descendre le cadrage (cy) vers les personnes
+    def path(self, src): return os.path.join(self.vdir, "clips", src[0])
+    def landscape(self, src):
+        w, h = probe(self.path(src)); return w > h
+    def open_clip(self, src, dur, size=AREA, panel=False):
+        # src = (fichier, début) ou (fichier, début, zoom, cy) : zoom > 1.16 permet de descendre le cadrage (cy) vers les personnes.
+        # panel=True : clip horizontal montré en bandeau (PANEL) ; on n'applique alors que 60 % du zoom demandé.
         zoom = src[2] if len(src) > 2 else 1.16; cy = src[3] if len(src) > 3 else 0.5
-        c = Clip(os.path.join(self.vdir, "clips", src[0]), src[1], dur, margin=zoom, cy=cy); self.clips.append(c); return c
+        if panel: size, zoom = PANEL, max(1.08, 1.0 + (zoom - 1.0) * 0.6)
+        c = Clip(self.path(src), src[1], dur, size=size, margin=zoom, cy=cy); self.clips.append(c); return c
     def close(self):
         for c in self.clips: c.close()
 
@@ -231,8 +237,15 @@ class Opening(Scene):
 class Chapter(Scene):
     def render(self, t):
         sc = self.sc
-        if not self.clips: self.open_clip(sc["src"], sc["dur"])
+        if not self.clips:
+            self.panel = self.landscape(sc["src"]); self.open_clip(sc["src"], sc["dur"], panel=self.panel)
         fr = self.clips[0].frame(t / sc["dur"], sc.get("pan", (0.5, 0.5)))
+        if self.panel:   # page magazine : image en bandeau, texte sur crème
+            img = Image.new("RGB", (W, H), CREAM); img.paste(fr, (0, HDR))
+            d = ImageDraw.Draw(img); g = ease_out((t - 0.1) / 0.6)
+            d.rectangle((0, HDR + PANEL[1], W * g, HDR + PANEL[1] + 5), fill=BRONZE)
+            chapter_block(img, t, sc, dark=False)
+            return img
         img = Image.new("RGB", (W, H), WHITE); img.paste(fr, (0, HDR))
         dark = Image.new("RGB", AREA, (0, 0, 0)); area = img.crop((0, HDR, W, H))
         area = Image.composite(dark, area, bottom_gradient()); img.paste(area, (0, HDR))
@@ -274,8 +287,19 @@ class Keywords(Scene):
     def render(self, t):
         sc = self.sc; per = sc["per"]; k = min(int(t / per), len(sc["words"]) - 1); lt = t - k * per
         word, src = sc["words"][k]
-        while len(self.clips) <= k: self.open_clip(sc["words"][len(self.clips)][1], per)
+        while len(self.clips) <= k:
+            s2 = sc["words"][len(self.clips)][1]; self.open_clip(s2, per, panel=self.landscape(s2))
         fr = self.clips[k].frame(lt / per, (0.4, 0.6))
+        if fr.size == PANEL:   # clip horizontal : bandeau net sur fond sombre, mot géant dessous
+            img = Image.new("RGB", (W, H), (14, 24, 18)); img.paste(fr, (0, HDR))
+            d = ImageDraw.Draw(img, "RGBA"); d.rectangle((0, HDR + PANEL[1], W, HDR + PANEL[1] + 5), fill=BRONZE + (255,))
+            f = fit("black", 104, word, W - 60); y = HDR + PANEL[1] + 150
+            n = int(len(word) * clamp(lt / 0.45)); x = (W - f.getlength(word)) / 2
+            if n: d.text((x, y), word[:n], font=f, fill=WHITE + (255,), anchor="ls")
+            if n < len(word):
+                cx = x + f.getlength(word[:n]) + 4; d.rectangle((cx, y - f.size * 0.72, cx + 5, y), fill=BRONZE + (255,))
+            chapter_block(img, t, dict(sc, bold=[]), dark=True)
+            return img
         fr = Image.blend(fr, Image.new("RGB", AREA, (0, 0, 0)), 0.45)
         img = Image.new("RGB", (W, H), WHITE); img.paste(fr, (0, HDR))
         area = Image.composite(Image.new("RGB", AREA, (0, 0, 0)), img.crop((0, HDR, W, H)), bottom_gradient()); img.paste(area, (0, HDR))
@@ -368,25 +392,6 @@ class End(Scene):
         if g > 0: d.rectangle((W / 2 - 60 * g, 556, W / 2 + 60 * g, 558), fill=BRONZE + (255,))
         a = int(255 * ease_out((t - 1.0) / 0.5))
         spaced(d, (W / 2, 586), sc["tags"], font("sb", 17), BRONZE + (a,), 1.0, "m")
-        # appel à l'action : cloche sur la 1re ligne, puis cœur sur la 2e
-        t1, t2 = 1.8, 3.2
-        for k, (line, tk) in enumerate(zip(sc["cta"], (t1, t2))):
-            p = ease_out((t - tk) / 0.4)
-            if p > 0:
-                d.text((W / 2, 720 + k * 52 + 14 * (1 - p)), line, font=fit("xb", 38, line, W - 80), fill=INK + (int(255 * p),), anchor="mt")
-        for ic, ts, te in (("bell", t1, t2), ("heart", t2, 99)):
-            if not (ts <= t < te + 0.2): continue
-            out = (t - te) / 0.2
-            s = 1.4 * (1 - ease_out(out)) if out > 0 else 1.4 * back_out((t - ts) / 0.3)
-            pr = (t - ts - 0.45) / 0.25
-            if out <= 0 and 0 < pr < 1: s *= 1 - 0.12 * math.sin(math.pi * pr)
-            if s > 0.02:
-                lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); icon(ImageDraw.Draw(lay), ic, W / 2, 940, s)
-                rb = (t - ts - 0.55) / 0.5
-                if 0 < rb < 1 and out <= 0:
-                    rr = 70 + 60 * ease_out(rb)
-                    ImageDraw.Draw(lay).ellipse((W / 2 - rr, 940 - rr, W / 2 + rr, 940 + rr), outline=BRONZE + (int(255 * (1 - rb)),), width=4)
-                img.paste(lay, (0, 0), lay)
         return img
 
 KINDS = dict(opening=Opening, chapter=Chapter, collage=Collage, keywords=Keywords, quote=Quote, mosaic=Mosaic, merci=Merci, end=End)
