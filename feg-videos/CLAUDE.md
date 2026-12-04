@@ -44,7 +44,19 @@ pip install -r requirements.txt     # kokoro-onnx, librosa, soundfile, pillow, n
 Le dossier `references/` contient des vidéos modèles fournies par l'utilisateur, avec une fiche d'analyse détaillée (`references/README.md`) et des planches d'images. **La lire avant toute nouvelle vidéo** et quand l'utilisateur cite une référence :
 - `references/2026-11-28_JEFIE-Paris-jour2.mp4` : style « magazine éditorial » (blanc/crème, vert, bronze ; en-tête logo + barre de progression segmentée ; chapitres numérotés ; serif italique + gras majuscules ; collage polaroïd ; mots-clés géants ; citation ; mosaïque ; « Merci » ; carte de fin avec hashtags). Musique seule, sans voix.
 
-## Style « magazine » (implémenté : `engine/magazine.py`)
+## Style « épique » (implémenté : `engine/epique.py`) — style par défaut pour les événements / réunions
+Demandé par l'utilisateur pour remplacer le style magazine : couleurs FEG, **aucune « signature IA »**, original, musique épique, qui donne envie de regarder et informe.
+```bash
+python3 engine/epique.py videos/<dossier> --apercu   # planche build/preview_epique.jpg
+python3 engine/epique.py videos/<dossier>            # vidéo sortie/<dossier>_epique.mp4 (musique seule)
+```
+Storyboard : `videos/<dossier>/story_epique.py` (exemple : `videos/2026-12-04_bureau-executif/`). Scènes : `ouverture`, `plan` (clip + amorce + titre), `triptyque` (3 images qui glissent), `mots` (mots géants, un par impact), `rafale` (images fixes sur le temps), `citation` (slogan, chute en or sur un impact), `merci`, `fin` (logo, titre, date, hashtags ; pas d'appel « abonne-toi »).
+- Interdits (demande de l'utilisateur) : barres de progression, longs traits/filets, tirets décoratifs « 01 — », orange/bronze, duo Playfair italique + Montserrat, machine à écrire avec curseur.
+- Couleurs relevées dans le logo : vert profond `(10,58,33)` / nuit `(5,22,14)` et or olive `(214,210,150)`. Titres **Cinzel** (capitales qui se resserrent + reflet lumineux), infos **Barlow Condensed**. Logo blanc en haut à gauche.
+- Clips horizontaux : bandeau net 720×540 sur fond du même plan flouté et teinté vert ; `src=(fichier, début, zoom, cy, cx)`, zoom 1.0–1.35. Jamais d'image étirée.
+- Musique `engine/music_epique.py` (90 BPM, ré mineur, taikos, ostinato de cordes, cuivres au climax) : les durées sont arrondies aux temps et chaque coupe reçoit un impact + éclair doré.
+
+## Style « magazine » (implémenté : `engine/magazine.py`, ancien style, remplacé par « épique »)
 Pour les comptes rendus d'événements / réunions, quand l'utilisateur demande « comme la vidéo JEFIE » ou « style magazine ». Fonctionne avec des **clips vidéo** (`clips/`) et/ou des photos.
 ```bash
 python3 engine/magazine.py videos/<dossier> --apercu   # planche build/preview_magazine.jpg
@@ -56,7 +68,7 @@ Storyboard : `videos/<dossier>/story_magazine.py` (exemple complet : `videos/202
 - Slogan FEG utilisable pour la citation : « Bâtir ensemble une économie forte pour garantir la souveraineté nationale » (visible sur les kakémonos FEG).
 
 ## Choix validés par l'utilisateur (à respecter)
-- Couleurs FEG : vert + bronze (pas de bleu, pas de rouge). Logo **toujours en haut à gauche**.
+- Couleurs FEG : celles du logo, vert profond + or olive (pas d'orange, pas de bleu, pas de rouge). Pas de « signature IA » (barres, longs traits, tirets décoratifs, typographies convenues). Logo **toujours en haut à gauche**.
 - Montage dynamique (transitions rapides, zooms, musique 126 BPM), pas « endormant ».
 - Voix naturelles qui respirent, ton conversationnel, **accent d'Afrique centrale (gabonais)**. Voix retenues : Achird (masculine), Sulafat (féminine).
 - « FEG » se prononce « Fègue ».
