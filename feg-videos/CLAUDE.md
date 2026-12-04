@@ -40,6 +40,10 @@ pip install -r requirements.txt     # kokoro-onnx, librosa, soundfile, pillow, n
 6. **Vérifier visuellement** : extraire quelques images (`ffmpeg -ss T -i sortie/x.mp4 -frames:v 1 f.jpg`) ou une planche, puis envoyer la/les vidéo(s) de `videos/<dossier>/sortie/` à l'utilisateur. Ne pas versionner `build/` ni `sortie/`.
 7. Proposer de committer `story.py` (et les photos/texte si ajoutés localement) sur la branche de travail.
 
+## Vidéos de référence
+Le dossier `references/` contient des vidéos modèles fournies par l'utilisateur, avec une fiche d'analyse détaillée (`references/README.md`) et des planches d'images. **La lire avant toute nouvelle vidéo** et quand l'utilisateur cite une référence :
+- `references/2026-11-28_JEFIE-Paris-jour2.mp4` : style « magazine éditorial » (blanc/crème, vert, bronze ; en-tête deux logos + barre de progression segmentée ; chapitres numérotés ; serif italique + gras majuscules ; collage polaroïd ; mots-clés géants ; citation ; mosaïque ; « Merci » ; carte de fin avec hashtags). Musique seule, sans voix. Ce style n'est **pas encore** implémenté dans le moteur (le moteur actuel fait le style « dynamique vert/bronze ») : le proposer à l'utilisateur si une vidéo d'événement s'y prête.
+
 ## Choix validés par l'utilisateur (à respecter)
 - Couleurs FEG : vert + bronze (pas de bleu, pas de rouge). Logo **toujours en haut à gauche**.
 - Montage dynamique (transitions rapides, zooms, musique 126 BPM), pas « endormant ».
