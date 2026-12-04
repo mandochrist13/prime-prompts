@@ -31,13 +31,12 @@ story = [
     dict(kind="citation", dur=6.67, impact=2.67, lignes=["Bâtir ensemble", "une économie forte", "pour garantir la"],
          fort=["SOUVERAINETÉ", "NATIONALE"]),
 
-    # Le Président de la FEG, en bout de table (sous le panneau BGFIBank) : plan large puis resserrage sur lui.
+    # Le Président de la FEG, en bout de table (sous le panneau BGFIBank) : plan large puis resserrage sur lui, sans le nommer.
     # piste relevée image par image dans WA0021 à partir de 24 s : (temps dans la scène, x, y) dans l'image source.
     dict(kind="portrait", dur=6.67, src=("WA0021.mp4", 24.3),   # le clip se termine à 29,4 s : dernière image tenue, le resserrage continue
          piste=[(0, 0.93, 0.55), (1.2, 0.93, 0.55), (1.7, 0.83, 0.55), (2.2, 0.74, 0.54), (2.7, 0.64, 0.53),
                 (3.2, 0.59, 0.52), (3.7, 0.55, 0.52), (6.7, 0.56, 0.51)],
-         zoom=(1.0, 1.9), resserrage=(1.2, 5.8), texte=1.8,
-         amorce="EN BOUT DE TABLE", titre=["LE PRÉSIDENT", "DE LA FEG"], **{"or": [1]}),
+         zoom=(1.0, 1.9), resserrage=(1.2, 5.8), taille=(720, 780)),   # aucun texte : le cadrage seul le met en avant
 
     dict(kind="fin", dur=4.67, titre="RÉUNION DU BUREAU EXÉCUTIF", date="VENDREDI 4 DÉCEMBRE 2026",
          tags="#FEG   #BureauExécutif   #SecteurPrivé   #Gabon"),
