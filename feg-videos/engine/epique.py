@@ -295,6 +295,34 @@ class Merci(Scene):
             phrase(img, W / 2, bas + 290 + k * 44, line, t - 1.2 - k * 0.3)
         return img
 
+class Portrait(Scene):
+    """Met une personne en avant : plan large (tout le monde), puis resserrage progressif qui suit la personne
+    (piste = [(t, x, y), ...] en 0..1 dans l'image source), avec une lumière douce sur elle."""
+    def render(self, t, T):
+        sc = self.sc; src = sc["src"]; fr = self.clip(0, src, sc["dur"]).read()
+        tr = sc["piste"]; ts = [p[0] for p in tr]
+        px = float(np.interp(t, ts, [p[1] for p in tr])); py = float(np.interp(t, ts, [p[2] for p in tr]))
+        z0, z1 = sc.get("zoom", (1.0, 1.7)); ta, tb = sc.get("resserrage", (1.0, sc["dur"] - 0.6))
+        k = ease((t - ta) / (tb - ta)); z = z0 + (z1 - z0) * k
+        cx = 0.5 + (px - 0.5) * k; cy = 0.5 + (py - 0.5) * k          # large au début, centré sur la personne à la fin
+        size = sc.get("taille", (W, 640)); y0 = 200
+        img = fond_flou(fr)
+        pan = cover(fr, size, z, cx, cy)
+        # lumière douce sur la personne (le reste du bandeau légèrement assombri)
+        sw, sh = fr.size; s_ = max(size[0] / sw, size[1] / sh) * z; cw, ch = size[0] / s_, size[1] / s_
+        x0 = min(max(cx * sw - cw / 2, 0), sw - cw); yy0 = min(max(cy * sh - ch / 2, 0), sh - ch)
+        hx, hy = (px * sw - x0) * s_, (py * sh - yy0) * s_
+        if k > 0:
+            yg, xg = np.mgrid[0:size[1], 0:size[0]]
+            r = np.sqrt(((xg - hx) / (size[0] * 0.33)) ** 2 + ((yg - hy) / (size[1] * 0.45)) ** 2)
+            m = (np.clip(r - 0.6, 0, 1.2) / 1.2 * 150 * k).astype(np.uint8)
+            pan = Image.composite(Image.new("RGB", size, NUIT), pan, Image.fromarray(m, "L"))
+        img.paste(pan, (0, y0)); bas = y0 + size[1]
+        info(img, W / 2, bas + 92, sc["amorce"], t - sc.get("texte", 2.2), size=28)
+        for j, line in enumerate(sc["titre"]):
+            titre_anime(img, W / 2, bas + 178 + j * 78, line, "titre", 62, OR if j in sc.get("or", []) else BLANC, t - sc.get("texte", 2.2) - 0.2 - j * 0.18)
+        return img
+
 class Fin(Scene):
     def render(self, t, T):
         sc = self.sc; img = fond_nuit(T); poussiere(img, T)
@@ -306,7 +334,7 @@ class Fin(Scene):
         info(img, W / 2, 860, sc["tags"], t - 1.3, kind="info-m", size=27, col=BRUME, tr_ratio=0.06)
         return img
 
-KINDS = dict(ouverture=Ouverture, plan=Plan, mots=Mots, triptyque=Triptyque, rafale=Rafale, citation=Citation, merci=Merci, fin=Fin)
+KINDS = dict(ouverture=Ouverture, plan=Plan, portrait=Portrait, mots=Mots, triptyque=Triptyque, rafale=Rafale, citation=Citation, merci=Merci, fin=Fin)
 SANS_LOGO_COIN = ("fin",)
 
 # ---------------------------------------------------------------- montage
